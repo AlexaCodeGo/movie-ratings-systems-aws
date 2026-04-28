@@ -1,0 +1,30 @@
+.DS_Store
+.idea/
+.vscode/
+
+# Java / Maven
+app/target/
+.m2/
+*.class
+*.jar
+*.war
+
+# Environment and secrets
+.env
+*.pem
+*.key
+terraform.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Packer
+packer_cache/
+manifest.json
+
+# Logs and generated backups
+*.log
+backups/
+*.sql
+*.sql.gz

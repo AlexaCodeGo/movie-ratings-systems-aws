@@ -1,0 +1,12 @@
+key_name       = "your-ec2-key-pair"
+webapp_ami_id = "ami-xxxxxxxxxxxxxxxxx"
+mysql_ami_id  = "ami-yyyyyyyyyyyyyyyyy"
+
+mysql_password = "replace-with-a-strong-password"
+jwt_secret     = "replace-with-a-base64-encoded-256-bit-secret"
+
+dataset_bucket = "your-movie-dataset-bucket"
+dataset_object = "movie-32m.sql"
+
+# For production, restrict SSH to your IP address.
+allowed_ssh_cidrs = ["YOUR_PUBLIC_IP/32"]

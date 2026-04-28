@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+
+LOG=/var/log/movie-ratings-user-data.log
+exec > >(tee -a "$LOG") 2>&1
+
+cat >/opt/app/application.properties <<APP_CONFIG
+spring.application.name=movie-ratings-platform
+server.port=8080
+server.address=0.0.0.0
+spring.datasource.url=jdbc:mysql://${mysql_host}:3306/${mysql_database}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+spring.datasource.username=${mysql_user}
+spring.datasource.password=${mysql_password}
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.hibernate.ddl-auto=none
+jwt.secret=${jwt_secret}
+jwt.expiration-ms=86400000
+app.print-data-stats=true
+APP_CONFIG
+
+aws s3 cp "s3://${dataset_bucket}/${dataset_object}" /tmp/movie-dataset.sql
+mysql -h "${mysql_host}" -u "${mysql_user}" -p"${mysql_password}" "${mysql_database}" < /tmp/movie-dataset.sql
+rm -f /tmp/movie-dataset.sql
+
+systemctl restart webapp
+systemctl restart nginx

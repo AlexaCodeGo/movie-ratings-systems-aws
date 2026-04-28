@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build and test
+        working-directory: app
+        run: mvn clean test
+
+  validate-infrastructure:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Validate Terraform
+        working-directory: infrastructure/terraform
+        run: |
+          terraform init -backend=false
+          terraform fmt -check
+          terraform validate
+
+      - name: Set up Packer
+        uses: hashicorp/setup-packer@main
+
+      - name: Validate Packer templates
+        working-directory: infrastructure/packer
+        run: |
+          packer init webapp.pkr.hcl
+          packer validate -syntax-only -var source_ami=ami-00000000000000000 -var subnet_id=subnet-00000000 -var security_group_id=sg-00000000 webapp.pkr.hcl
+          packer init mysql.pkr.hcl
+          packer validate -syntax-only -var source_ami=ami-00000000000000000 -var subnet_id=subnet-00000000 -var security_group_id=sg-00000000 mysql.pkr.hcl
